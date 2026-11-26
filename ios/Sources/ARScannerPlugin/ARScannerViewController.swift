@@ -23,6 +23,7 @@ public class ARScannerViewController: UIViewController, ARSessionDelegate, ARSCN
     private var crosshairView: CrosshairView!
     private var scanProgressView: ScanProgressView!
     private var lastRaycastTime: TimeInterval = 0
+    private let renderCenter = RenderThreadCenter()
     private var currentHitPoint: SIMD3<Float>?
     private let highlightRadius: Float = 0.10
 
@@ -472,14 +473,7 @@ public class ARScannerViewController: UIViewController, ARSessionDelegate, ARSCN
         guard time - lastRaycastTime > 0.1 else { return }
         lastRaycastTime = time
 
-        var screenCenter = CGPoint.zero
-        if Thread.isMainThread {
-            screenCenter = CGPoint(x: sceneView.bounds.midX, y: sceneView.bounds.midY)
-        } else {
-            DispatchQueue.main.sync {
-                screenCenter = CGPoint(x: self.sceneView.bounds.midX, y: self.sceneView.bounds.midY)
-            }
-        }
+        guard let screenCenter = renderCenter.read(of: sceneView) else { return }
 
         guard let query = sceneView.raycastQuery(from: screenCenter, allowing: .estimatedPlane, alignment: .any),
               let result = sceneView.session.raycast(query).first else {

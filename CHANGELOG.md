@@ -1,5 +1,17 @@
 # Changelog
 
+## 8.1.1 (2026-11-26)
+
+### Fixed
+
+- **iOS: the app is no longer killed when the window rotates while the camera runs.**
+  SceneKit's render callback read the preview's centre through
+  `DispatchQueue.main.sync` while holding its render lock, and a window rotation takes
+  the same lock on the main thread, so the two threads waited on each other until the
+  scene-update watchdog killed the app (`0x8BADF00D`). Every fold of an iPhone Duo
+  rotates the window, so there it happened on almost every fold. The render thread now
+  reads a centre the main thread keeps current and never waits on it.
+
 ## 8.1.0 (2026-09-24)
 
 ### Added

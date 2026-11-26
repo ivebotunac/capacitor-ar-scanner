@@ -35,6 +35,7 @@ class CameraPreviewManager: NSObject, ARSessionDelegate, ARSCNViewDelegate {
     private var sceneView: ARSCNView?
     private var currentHitPoint: SIMD3<Float>?
     private var lastRaycastTime: TimeInterval = 0
+    private let renderCenter = RenderThreadCenter()
     private var meshStableStartTime: TimeInterval?
     private(set) var isMeshReady = false
     private var lastMeshAnchorCount = 0
@@ -602,14 +603,7 @@ class CameraPreviewManager: NSObject, ARSessionDelegate, ARSCNViewDelegate {
         guard time - lastRaycastTime > 0.1, let sceneView = sceneView else { return }
         lastRaycastTime = time
 
-        var screenCenter = CGPoint.zero
-        if Thread.isMainThread {
-            screenCenter = CGPoint(x: sceneView.bounds.midX, y: sceneView.bounds.midY)
-        } else {
-            DispatchQueue.main.sync {
-                screenCenter = CGPoint(x: sceneView.bounds.midX, y: sceneView.bounds.midY)
-            }
-        }
+        guard let screenCenter = renderCenter.read(of: sceneView) else { return }
 
         guard let query = sceneView.raycastQuery(from: screenCenter, allowing: .estimatedPlane, alignment: .any),
               let result = sceneView.session.raycast(query).first else {
