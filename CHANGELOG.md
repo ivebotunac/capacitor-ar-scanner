@@ -1,5 +1,16 @@
 # Changelog
 
+## 8.1.2 (2026-12-15)
+
+### Fixed
+
+- **Android: no crash when the activity is recreated behind the camera permission dialog.**
+  On a low-memory device Android can destroy the activity while the dialog is open, and
+  Capacitor then hands the permission callback a null call. The callback started the
+  camera with it anyway, and the first reject on that null call killed the app
+  (`NullPointerException` in `PluginCall.reject`). The callback now returns when the
+  call is gone, since the promise it would answer went with the old page.
+
 ## 8.1.1 (2026-11-26)
 
 ### Fixed

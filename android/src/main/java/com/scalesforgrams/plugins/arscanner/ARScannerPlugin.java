@@ -43,6 +43,8 @@ public class ARScannerPlugin extends Plugin {
 
     @PermissionCallback
     private void cameraPermissionCallback(PluginCall call) {
+        // Null when the activity was recreated behind the permission dialog: the JS promise is gone with it.
+        if (call == null) return;
         if (getPermissionState(CAMERA_ALIAS) == PermissionState.GRANTED) {
             doStartPreview(call);
         } else {
