@@ -33,4 +33,4 @@ npm run verify     # web, iOS and Android builds
 - One topic each, from a branch such as `fix/permission-after-recreate` or `feat/volume-estimate`.
 - Title and commits read `fix(android): ignore a null permission call`. The types are `feat`, `fix`, `docs`, `ci`,
   `build`, `refactor`, `test` and `chore`.
-- `main` is for the current Capacitor. A fix that Capacitor 8 needs as well is carried to the `v8` branch.
+- `main` is for the current Capacitor.

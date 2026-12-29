@@ -39,7 +39,7 @@ npx cap sync
 | `9.x`     | `9.x`  | `npm install capacitor-ar-scanner`          | iOS 16, Android 8 (API 26) |
 | `8.x`     | `8.x`  | `npm install capacitor-ar-scanner@latest-8` | iOS 15, Android 7 (API 24) |
 
-The major version follows Capacitor's. The 8.x line gets fixes only.
+The major version follows Capacitor's. New work goes into 9.x; 8.x stays on npm as it is.
 
 **iOS** needs a reason for the camera in `ios/App/App/Info.plist`, or the app closes when the preview starts:
 
