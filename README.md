@@ -1,83 +1,108 @@
-# capacitor-ar-scanner
+<h1 align="center">Capacitor AR Scanner</h1>
+<p align="center"><strong><code>capacitor-ar-scanner</code></strong></p>
+<p align="center">
+  Point the camera at an object and get its size, its volume, its barcode and a photo.<br>
+  A native camera preview behind your own web UI, with LiDAR measurement on iPhone and iPad.
+</p>
+<p align="center">
+  <a href="https://github.com/ivebotunac/capacitor-ar-scanner/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/ivebotunac/capacitor-ar-scanner/ci.yml?branch=main&style=flat-square&label=CI" alt="CI status"></a>
+  <a href="https://www.npmjs.com/package/capacitor-ar-scanner"><img src="https://img.shields.io/npm/v/capacitor-ar-scanner?style=flat-square" alt="npm version"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/Capacitor-9-119eff?style=flat-square" alt="Capacitor 9"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/npm/l/capacitor-ar-scanner?style=flat-square" alt="MIT license"></a>
+</p>
 
-A native camera preview behind a transparent WebView for Capacitor. On an iPhone or iPad with LiDAR it measures the real-world dimensions and volume of the object you aim at (ARKit); on every other device, Android included, it takes the photo alone (CameraX on Android). Built for AI/ML capture pipelines: each capture returns base64 images you can feed straight into a model.
+## What works where
 
-## Features
+|                                            | iPhone and iPad with LiDAR | Other iPhones and iPads | Android |
+| ------------------------------------------ | :------------------------: | :---------------------: | :-----: |
+| Camera preview behind your UI              |            Yes             |           Yes           |   Yes   |
+| Photo, 1280 px and 1024 px, as base64 JPEG |            Yes             |           Yes           |   Yes   |
+| Barcodes: EAN-13, EAN-8, UPC-E             |            Yes             |           Yes           |   Yes   |
+| Torch                                      |            Yes             |           Yes           |   Yes   |
+| Width, height, depth and volume            |            Yes             |            -            |    -    |
+| Live mesh over the object                  |            Yes             |            -            |    -    |
 
-- Native camera preview behind a transparent WebView (your UI composites on top).
-- iOS with LiDAR: real-world width / height / depth / volume (oriented bounding box).
-- iOS with LiDAR: live wireframe mesh overlay and scan-state events while you aim.
-- Dual image capture: high-res (for AI/ML analysis) + thumbnail (for display/storage).
-- Retail barcodes (EAN-13, EAN-8, UPC-E) read on the device, on both platforms.
-- Torch control.
-- iOS: self-healing preview that recovers from the long-idle cold-start white/blank screen and reports camera-health diagnostics.
+Volume is that of the box around the object. Measuring and barcode reading happen on the device, and the photo goes
+only where your app sends it. On Android the barcode reader is Google's ML Kit, which
+[reports usage data of its own](https://developers.google.com/ml-kit/android-data-disclosure) that Google Play's Data
+safety form asks about. On the web every method rejects as unavailable.
 
-## Compatibility
-
-| Capacitor | Plugin | Install                                     | Minimum versions           |
-| --------- | ------ | ------------------------------------------- | -------------------------- |
-| `9.x`     | `9.x`  | `npm install capacitor-ar-scanner`          | iOS 16, Android 8 (API 26) |
-| `8.x`     | `8.x`  | `npm install capacitor-ar-scanner@latest-8` | iOS 15, Android 7 (API 24) |
-
-The plugin's major version tracks Capacitor's major version. The 8.x line gets fixes only.
-
-## Installation
+## Install
 
 ```bash
 npm install capacitor-ar-scanner
 npx cap sync
 ```
 
-## iOS
+| Capacitor | Plugin | Install                                     | Minimum versions           |
+| --------- | ------ | ------------------------------------------- | -------------------------- |
+| `9.x`     | `9.x`  | `npm install capacitor-ar-scanner`          | iOS 16, Android 8 (API 26) |
+| `8.x`     | `8.x`  | `npm install capacitor-ar-scanner@latest-8` | iOS 15, Android 7 (API 24) |
 
-- Minimum deployment target: **iOS 16.0**.
-- Best results require a **LiDAR**-capable device; non-LiDAR devices fall back to image-only capture.
-- Add a camera usage description to `ios/App/App/Info.plist`:
+The major version follows Capacitor's. The 8.x line gets fixes only.
+
+**iOS** needs a reason for the camera in `ios/App/App/Info.plist`, or the app closes when the preview starts:
 
 ```xml
 <key>NSCameraUsageDescription</key>
-<string>Used to scan and measure objects with the camera.</string>
+<string>Measures the object you point the camera at.</string>
 ```
 
-The plugin uses `ARKit` and `SceneKit`. The preview is an `ARSCNView` inserted below the (transparent) WebView, so make sure your web UI uses a transparent background while the preview is active.
-
-## Android
-
-- Works on any device with a camera; ARCore is not used or needed.
-- Captures photos and reads barcodes. It does not measure: `hasLidar` is `false` and `width`, `height`, `depth` and `volume` are `0`.
-- The plugin's manifest declares the camera permission, and `startPreview()` asks for it.
+**Android** needs nothing: the plugin declares the camera permission and asks for it.
 
 ## Usage
 
 ```ts
 import { ARScanner } from 'capacitor-ar-scanner';
 
-// 1. Check support
-const support = await ARScanner.checkSupport();
-if (!support.isSupported) return;
+const { hasLidar } = await ARScanner.checkSupport();
 
-// 2. Listen for live scan events (tracking, mesh, warnings, health)
-const handle = await ARScanner.addListener('scanEvent', (event) => {
-  if (event.type === 'health' && event.status) {
-    // e.g. report 'stalled' | 'recovered' | 'opaqueReasserted' to analytics
-    console.log('camera health:', event.status, event.attempt, event.staleSeconds);
-  }
-  if (event.type === 'meshReady') {
-    console.log('ready to capture');
-  }
-});
+document.body.classList.add('scanning');
+await ARScanner.startPreview();
 
-// 3. Start the preview (transparent WebView required)
-await ARScanner.startPreview({ mode: 'lidar' });
+const result = await ARScanner.capture({ detectBarcodes: true });
+if (result.hasLidar) {
+  console.log(`${result.width} × ${result.height} × ${result.depth} cm, ${result.volume} cm³`);
+}
+console.log(result.barcodes?.[0]?.value);
+image.src = `data:image/jpeg;base64,${result.thumbnailBase64}`;
 
-// 4. Capture + measure
-const result = await ARScanner.capture();
-console.log(`${result.width} × ${result.height} × ${result.depth} cm, ${result.volume} cm³`);
-// result.capturedImageBase64 -> send to your AI/ML model
-
-// 5. Stop + clean up
 await ARScanner.stopPreview();
-await handle.remove();
+document.body.classList.remove('scanning');
+```
+
+The camera is behind the WebView, so while it runs your page must not paint a background:
+
+```css
+body.scanning {
+  background: transparent;
+}
+```
+
+In Ionic, `ion-content` paints its own: set `--background: transparent` on it as well.
+
+### Know when to capture
+
+With LiDAR, `scanEvent` says when the camera has seen enough of the object to measure it:
+
+```ts
+const handle = await ARScanner.addListener('scanEvent', (event) => {
+  if (event.type === 'meshReady') enableCaptureButton();
+});
+```
+
+Place the object on a surface and hold the phone level. When a measurement fails, `capture()` still returns the photo,
+with `hasLidar: false` and the reason in `lidarFallbackCode`, such as `NO_SURFACE` or `HOLD_LEVEL`.
+
+## Example app
+
+[`example-app/`](./example-app) shows the whole API on one screen.
+
+```bash
+git clone https://github.com/ivebotunac/capacitor-ar-scanner.git
+cd capacitor-ar-scanner && npm install && npm run build
+cd example-app && npm run ios     # or: npm run android
+npx cap open ios                  # or: npx cap open android
 ```
 
 ## API
@@ -337,9 +362,10 @@ Codes describing why a capture could not produce a measurement.
 
 </docgen-api>
 
-## Changelog
+## Contributing
 
-See [CHANGELOG.md](./CHANGELOG.md).
+Issues and pull requests are welcome. [CONTRIBUTING.md](./CONTRIBUTING.md) says how to build and check a change, and
+[CHANGELOG.md](./CHANGELOG.md) what changed in each version.
 
 ## License
 
