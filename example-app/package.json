@@ -1,0 +1,20 @@
+{
+  "name": "example-app",
+  "private": true,
+  "scripts": {
+    "plugin": "rm -rf node_modules/capacitor-ar-scanner && npm install --install-links",
+    "ios": "npm run plugin && (test -d ios || cap add ios); cap sync ios && plutil -replace NSCameraUsageDescription -string \"Shows the camera and measures what you aim at.\" ios/App/App/Info.plist",
+    "android": "npm run plugin && (test -d android || cap add android); cap sync android",
+    "build:ios": "npm run ios && xcodebuild -project ios/App/App.xcodeproj -scheme App -destination generic/platform=iOS -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build",
+    "build:android": "npm run android && cd android && ./gradlew assembleDebug assembleRelease && ./gradlew --stop"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/ios": "^8.0.0",
+    "capacitor-ar-scanner": "file:.."
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
+  }
+}

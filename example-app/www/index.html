@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>AR Scanner</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-sizing: border-box;
+        padding: max(env(safe-area-inset-top), 24px) 16px max(env(safe-area-inset-bottom), 24px);
+        background: #111;
+        color: #fff;
+        font: 16px system-ui;
+      }
+      /* The camera is behind the WebView, so nothing here may paint a background. */
+      body.live {
+        background: transparent;
+      }
+      .panel {
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: rgb(0 0 0 / 60%);
+      }
+      .panel p {
+        margin: 0 0 4px;
+      }
+      #result {
+        font-size: 20px;
+        font-weight: 600;
+      }
+      #photo {
+        display: block;
+        max-height: 30vh;
+        margin: 12px auto 0;
+        border-radius: 10px;
+      }
+      #photo:not([src]) {
+        display: none;
+      }
+      .buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      button {
+        min-height: 48px;
+        border: 0;
+        border-radius: 12px;
+        background: #fff;
+        color: #111;
+        font: inherit;
+        font-weight: 600;
+      }
+      button:disabled {
+        opacity: 0.4;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="panel">
+      <p id="support">Checking the device</p>
+      <p id="event"></p>
+      <p id="result"></p>
+      <img id="photo" alt="" />
+    </div>
+    <div class="buttons">
+      <button id="start">Start camera</button>
+      <button id="stop" disabled>Stop camera</button>
+      <button id="capture" disabled>Capture</button>
+      <button id="torch" disabled>Torch</button>
+    </div>
+    <script>
+      const scanner = window.Capacitor.Plugins.ARScanner;
+      const $ = (id) => document.getElementById(id);
+      let torch = false;
+
+      const setLive = (live) => {
+        document.body.classList.toggle('live', live);
+        $('start').disabled = live;
+        for (const id of ['stop', 'capture', 'torch']) $(id).disabled = !live;
+      };
+
+      const run = async (action) => {
+        try {
+          await action();
+        } catch (error) {
+          $('result').textContent = error.message;
+        }
+      };
+
+      const describe = (result) => {
+        const size = result.hasLidar
+          ? `${[result.width, result.height, result.depth].map((side) => side.toFixed(1)).join(' × ')} cm`
+          : `Photo only${result.lidarFallbackCode ? ` (${result.lidarFallbackCode})` : ''}`;
+        const codes = (result.barcodes ?? []).map(({ format, value }) => `${format} ${value}`);
+        return [size, ...codes].join(', ');
+      };
+
+      $('start').onclick = () =>
+        run(async () => {
+          $('photo').removeAttribute('src');
+          $('result').textContent = '';
+          await scanner.startPreview({ mode: 'lidar' });
+          setLive(true);
+        });
+
+      $('stop').onclick = () =>
+        run(async () => {
+          await scanner.stopPreview();
+          torch = false;
+          setLive(false);
+        });
+
+      $('capture').onclick = () =>
+        run(async () => {
+          $('result').textContent = 'Capturing';
+          const result = await scanner.capture({ detectBarcodes: true });
+          $('result').textContent = describe(result);
+          $('photo').src = `data:image/jpeg;base64,${result.thumbnailBase64}`;
+        });
+
+      $('torch').onclick = () =>
+        run(async () => {
+          torch = (await scanner.setTorch({ enabled: !torch })).enabled;
+        });
+
+      run(async () => {
+        const { hasLidar, isSupported } = await scanner.checkSupport();
+        $('support').textContent = hasLidar
+          ? 'LiDAR: measures and takes photos'
+          : `No LiDAR: ${isSupported ? 'takes photos only' : 'not supported'}`;
+        await scanner.addListener('scanEvent', (event) => {
+          $('event').textContent = [event.type, event.trackingState, event.status, event.message]
+            .filter(Boolean)
+            .join(' ');
+        });
+      });
+    </script>
+  </body>
+</html>
