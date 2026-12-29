@@ -1,5 +1,29 @@
 # Changelog
 
+## 9.0.0 (2026-12-29)
+
+For Capacitor 9. The JavaScript API is the same as in 8.1.2. On Capacitor 8, stay on
+`capacitor-ar-scanner@latest-8`.
+
+### Breaking
+
+- **Requires Capacitor 9, iOS 16 and Android 8 (API 26).** Android builds with SDK 37 and
+  the Android Gradle plugin 9.
+- **iOS: the Swift package takes Capacitor from `ionic-team/capacitor`** and no longer
+  links Cordova.
+- **Android: the package is now `ai.techprimo.arscanner`**, before
+  `com.scalesforgrams.plugins.arscanner`. `npx cap sync` picks it up; only a keep rule or
+  native code that names the old package has to change.
+
+### Added
+
+- An example app in `example-app/`.
+
+### Fixed
+
+- The README and the package description no longer say that Android uses ARCore or
+  measures. It takes photos and reads barcodes with CameraX and ML Kit, as before.
+
 ## 8.1.2 (2026-12-15)
 
 ### Fixed

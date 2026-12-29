@@ -14,11 +14,12 @@ A native camera preview behind a transparent WebView for Capacitor. On an iPhone
 
 ## Compatibility
 
-| Plugin | Capacitor |
-| ------ | --------- |
-| `8.x`  | `8.x`     |
+| Capacitor | Plugin | Install                                     | Minimum versions           |
+| --------- | ------ | ------------------------------------------- | -------------------------- |
+| `9.x`     | `9.x`  | `npm install capacitor-ar-scanner`          | iOS 16, Android 8 (API 26) |
+| `8.x`     | `8.x`  | `npm install capacitor-ar-scanner@latest-8` | iOS 15, Android 7 (API 24) |
 
-The plugin's major version tracks Capacitor's major version.
+The plugin's major version tracks Capacitor's major version. The 8.x line gets fixes only.
 
 ## Installation
 
@@ -29,7 +30,7 @@ npx cap sync
 
 ## iOS
 
-- Minimum deployment target: **iOS 15.0**.
+- Minimum deployment target: **iOS 16.0**.
 - Best results require a **LiDAR**-capable device; non-LiDAR devices fall back to image-only capture.
 - Add a camera usage description to `ios/App/App/Info.plist`:
 
