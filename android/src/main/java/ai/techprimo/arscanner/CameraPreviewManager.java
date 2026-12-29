@@ -1,4 +1,4 @@
-package com.scalesforgrams.plugins.arscanner;
+package ai.techprimo.arscanner;
 
 import android.annotation.SuppressLint;
 import android.content.Context;

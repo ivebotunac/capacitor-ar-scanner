@@ -1,4 +1,4 @@
-package com.scalesforgrams.plugins.arscanner;
+package ai.techprimo.arscanner;
 
 import android.Manifest;
 import android.os.Handler;
