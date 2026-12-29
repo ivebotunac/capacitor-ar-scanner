@@ -90,6 +90,8 @@
   0.85), both platforms.** Analysis backends downscale to ~1280px anyway; the
   smaller payload uploads faster and fails less on poor networks.
 
+## 8.0.0 (2026-06-17)
+
 First public release. Aligned to Capacitor 8.
 
 ### Features
@@ -102,7 +104,7 @@ First public release. Aligned to Capacitor 8.
 - **Live scan events:** tracking state, mesh progress/ready, capture
   warnings/errors and camera-health diagnostics via the `scanEvent` listener.
 - **Torch control** while the preview is running.
-- **Android:** ARCore-based capture (image-only measurement parity in progress).
+- **Android:** photo capture with CameraX, without measurement.
 - **Web:** graceful `unavailable` stubs.
 
 ### Reliability

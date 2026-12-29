@@ -1,15 +1,16 @@
 # capacitor-ar-scanner
 
-AR/LiDAR camera preview, 3D scanning and real-world volume/dimension measurement for Capacitor, powered by ARKit (iOS) and ARCore (Android). Built for AI/ML capture pipelines: it renders a native camera preview behind a transparent WebView and returns precise measurements plus base64 frames you can feed straight into a model.
+A native camera preview behind a transparent WebView for Capacitor. On an iPhone or iPad with LiDAR it measures the real-world dimensions and volume of the object you aim at (ARKit); on every other device, Android included, it takes the photo alone (CameraX on Android). Built for AI/ML capture pipelines: each capture returns base64 images you can feed straight into a model.
 
 ## Features
 
-- Native AR camera preview behind a transparent WebView (your UI composites on top).
-- Real-world width / height / depth / volume from LiDAR depth (oriented bounding box).
-- Live wireframe mesh overlay and scan-state events while you aim.
+- Native camera preview behind a transparent WebView (your UI composites on top).
+- iOS with LiDAR: real-world width / height / depth / volume (oriented bounding box).
+- iOS with LiDAR: live wireframe mesh overlay and scan-state events while you aim.
 - Dual image capture: high-res (for AI/ML analysis) + thumbnail (for display/storage).
+- Retail barcodes (EAN-13, EAN-8, UPC-E) read on the device, on both platforms.
 - Torch control.
-- Self-healing preview: recovers from the long-idle cold-start white/blank screen and reports camera-health diagnostics.
+- iOS: self-healing preview that recovers from the long-idle cold-start white/blank screen and reports camera-health diagnostics.
 
 ## Compatibility
 
@@ -41,14 +42,9 @@ The plugin uses `ARKit` and `SceneKit`. The preview is an `ARSCNView` inserted b
 
 ## Android
 
-- Requires an [ARCore-supported](https://developers.google.com/ar/devices) device.
-- Add the camera permission to `android/app/src/main/AndroidManifest.xml`:
-
-```xml
-<uses-permission android:name="android.permission.CAMERA" />
-```
-
-> Note: the Android implementation currently provides image-only capture; full measurement parity with iOS LiDAR is in progress.
+- Works on any device with a camera; ARCore is not used or needed.
+- Captures photos and reads barcodes. It does not measure: `hasLidar` is `false` and `width`, `height`, `depth` and `volume` are `0`.
+- The plugin's manifest declares the camera permission, and `startPreview()` asks for it.
 
 ## Usage
 
