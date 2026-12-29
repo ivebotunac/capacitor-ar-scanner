@@ -164,3 +164,8 @@ docs.json
 
 # npm auth (never commit tokens)
 .npmrc
+
+# The example generates its native projects
+/example-app/ios/
+/example-app/android/
+/example-app/build/
