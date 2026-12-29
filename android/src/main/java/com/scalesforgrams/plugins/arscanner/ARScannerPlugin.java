@@ -66,20 +66,24 @@ public class ARScannerPlugin extends Plugin {
                 // Resolve only when CameraX is actually bound: resolving early made the JS
                 // side mark the preview as running 1-3s before it really was, and every
                 // capture() in that window failed with "Preview is not running".
-                previewManager.start(webView, lifecycleOwner, new CameraPreviewManager.StartCallback() {
-                    @Override
-                    public void onStarted() {
-                        JSObject result = new JSObject();
-                        result.put("started", true);
-                        call.resolve(result);
-                    }
+                previewManager.start(
+                    webView,
+                    lifecycleOwner,
+                    new CameraPreviewManager.StartCallback() {
+                        @Override
+                        public void onStarted() {
+                            JSObject result = new JSObject();
+                            result.put("started", true);
+                            call.resolve(result);
+                        }
 
-                    @Override
-                    public void onError(String message) {
-                        notifyScanError("Failed to start camera: " + message);
-                        call.reject("Failed to start camera: " + message);
+                        @Override
+                        public void onError(String message) {
+                            notifyScanError("Failed to start camera: " + message);
+                            call.reject("Failed to start camera: " + message);
+                        }
                     }
-                });
+                );
             } catch (Exception e) {
                 call.reject("Failed to start preview: " + e.getMessage());
             }
