@@ -78,7 +78,10 @@
     "typescript": "^5.9.3"
   },
   "peerDependencies": {
-    "@capacitor/core": ">=8.0.0"
+    "@capacitor/core": "^8.0.0"
+  },
+  "publishConfig": {
+    "tag": "latest-8"
   },
   "prettier": "@ionic/prettier-config",
   "eslintConfig": {

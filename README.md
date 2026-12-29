@@ -18,12 +18,12 @@ A native camera preview behind a transparent WebView for Capacitor. On an iPhone
 | ------ | --------- |
 | `8.x`  | `8.x`     |
 
-The plugin's major version tracks Capacitor's major version.
+This is the Capacitor 8 line, which gets fixes only. For Capacitor 9, install `capacitor-ar-scanner@latest`.
 
 ## Installation
 
 ```bash
-npm install capacitor-ar-scanner
+npm install capacitor-ar-scanner@latest-8
 npx cap sync
 ```
 
