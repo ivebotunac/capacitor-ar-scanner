@@ -146,6 +146,7 @@ vite.config.ts.timestamp-*
 # iOS / Swift
 .build/
 .swiftpm/
+Package.resolved
 Pods/
 build/
 DerivedData/
