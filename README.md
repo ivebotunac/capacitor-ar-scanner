@@ -266,12 +266,12 @@ Remove all listeners registered by this plugin.
 
 #### SupportResult
 
-| Prop               | Type                                               | Description                                                               | Since |
-| ------------------ | -------------------------------------------------- | ------------------------------------------------------------------------- | ----- |
-| **`isSupported`**  | <code>boolean</code>                               | Whether AR (world tracking) is supported at all on this device.           | 8.0.0 |
-| **`hasLidar`**     | <code>boolean</code>                               | Whether the device has a LiDAR sensor (high-accuracy depth).              | 8.0.0 |
-| **`hasDepthApi`**  | <code>boolean</code>                               | Whether a depth API is available without LiDAR (reserved for future use). | 8.0.0 |
-| **`depthQuality`** | <code>'high' \| 'medium' \| 'low' \| 'none'</code> | Expected depth/measurement quality on this device.                        | 8.0.0 |
+| Prop               | Type                                                              | Description                                                               | Since |
+| ------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------- | ----- |
+| **`isSupported`**  | <code>boolean</code>                                              | Whether AR (world tracking) is supported at all on this device.           | 8.0.0 |
+| **`hasLidar`**     | <code>boolean</code>                                              | Whether the device has a LiDAR sensor (high-accuracy depth).              | 8.0.0 |
+| **`hasDepthApi`**  | <code>boolean</code>                                              | Whether a depth API is available without LiDAR (reserved for future use). | 8.0.0 |
+| **`depthQuality`** | <code>'high' \| 'medium' \| 'low' \| 'estimated' \| 'none'</code> | Expected depth/measurement quality on this device.                        | 8.0.0 |
 
 
 #### PreviewOptions
@@ -294,7 +294,7 @@ Remove all listeners registered by this plugin.
 | **`depthQuality`**        | <code>'high' \| 'medium' \| 'low' \| 'estimated'</code>       | Quality of the depth data used for this measurement.                                                                                                   | 8.0.0 |
 | **`pointCount`**          | <code>number</code>                                           | Number of depth points used in the measurement.                                                                                                        | 8.0.0 |
 | **`scanMode`**            | <code>'single' \| 'multi-angle'</code>                        | Whether this was a single capture or a multi-angle scan.                                                                                               | 8.0.0 |
-| **`cameraAngle`**         | <code>number</code>                                           | Angle of the camera relative to the measured surface, in degrees.                                                                                      | 8.0.0 |
+| **`cameraAngle`**         | <code>number</code>                                           | How far the surface under the object tilts from level, in degrees.                                                                                     | 8.0.0 |
 | **`measureMethod`**       | <code>'lidar'</code>                                          | The measurement method used.                                                                                                                           | 8.0.0 |
 | **`capturedImageBase64`** | <code>string</code>                                           | High-resolution (1280px) JPEG, base64-encoded, intended for AI/ML analysis. Not persisted by the plugin.                                               | 8.0.0 |
 | **`thumbnailBase64`**     | <code>string</code>                                           | Thumbnail (1024px) JPEG, base64-encoded, intended for display/storage.                                                                                 | 8.0.0 |

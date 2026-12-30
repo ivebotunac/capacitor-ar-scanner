@@ -124,7 +124,7 @@ export interface SupportResult {
    *
    * @since 8.0.0
    */
-  depthQuality: 'high' | 'medium' | 'low' | 'none';
+  depthQuality: 'high' | 'medium' | 'low' | 'estimated' | 'none';
 }
 
 export interface ScanResult {
@@ -185,7 +185,7 @@ export interface ScanResult {
   scanMode?: 'single' | 'multi-angle';
 
   /**
-   * Angle of the camera relative to the measured surface, in degrees.
+   * How far the surface under the object tilts from level, in degrees.
    *
    * @since 8.0.0
    */
