@@ -22,10 +22,12 @@ The example installs a packed copy of the plugin, so run `npm run ios` or `npm r
 ```bash
 npm run eslint
 npm run prettier -- --check
-npm run verify     # web, iOS and Android builds
+npm run verify     # web, iOS and Android builds, and the tests
 ```
 
 - The API part of the README is written from the comments in `src/definitions.ts` by `npm run build`. Commit the result.
+- A change of what the plugin does also goes into `AGENTS.md` and `docs/`, which people's coding agents work from. `npm test`
+  compiles their code and follows their links.
 - A camera cannot be tested in CI. Say in the pull request which phone you tried it on.
 
 ## Pull requests

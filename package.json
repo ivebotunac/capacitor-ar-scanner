@@ -48,10 +48,11 @@
     "agent-skills"
   ],
   "scripts": {
-    "verify": "npm run verify:ios && npm run verify:android && npm run verify:web",
+    "verify": "npm run verify:ios && npm run verify:android && npm run verify:web && npm test",
     "verify:ios": "xcodebuild build -scheme CapacitorArScanner -destination generic/platform=iOS",
     "verify:android": "npm --prefix example-app run build:android",
     "verify:web": "npm run build",
+    "test": "node --test test/*.test.mjs",
     "lint": "npm run eslint && npm run prettier -- --check && npm run swiftlint -- lint",
     "fmt": "npm run eslint -- --fix && npm run prettier -- --write && npm run swiftlint -- --fix --format",
     "eslint": "eslint .",
@@ -61,7 +62,7 @@
     "build": "npm run clean && npm run docgen && tsc && rollup -c rollup.config.mjs",
     "clean": "rimraf ./dist",
     "watch": "tsc --watch",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build && npm test"
   },
   "devDependencies": {
     "@capacitor/android": "^9.0.0",
