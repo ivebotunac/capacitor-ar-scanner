@@ -52,47 +52,66 @@ The major version follows Capacitor's. New work goes into 9.x; 8.x stays on npm 
 
 ## Usage
 
+**1. Show the camera.** It runs behind the WebView, so while it does your page must not paint a background:
+
 ```ts
 import { ARScanner } from 'capacitor-ar-scanner';
 
-const { hasLidar } = await ARScanner.checkSupport();
-
-document.body.classList.add('scanning');
-await ARScanner.startPreview();
-
-const result = await ARScanner.capture({ detectBarcodes: true });
-if (result.hasLidar) {
-  console.log(`${result.width} × ${result.height} × ${result.depth} cm, ${result.volume} cm³`);
+export async function openCamera() {
+  document.documentElement.classList.add('scanning');
+  try {
+    await ARScanner.startPreview();
+  } catch (error) {
+    await closeCamera(); // the person said no to the camera
+    throw error;
+  }
 }
-console.log(result.barcodes?.[0]?.value);
-image.src = `data:image/jpeg;base64,${result.thumbnailBase64}`;
 
-await ARScanner.stopPreview();
-document.body.classList.remove('scanning');
+export async function closeCamera() {
+  await ARScanner.stopPreview();
+  document.documentElement.classList.remove('scanning');
+}
 ```
-
-The camera is behind the WebView, so while it runs your page must not paint a background:
 
 ```css
-body.scanning {
-  background: transparent;
+html.scanning,
+html.scanning body {
+  background: transparent !important;
+}
+html.scanning ion-content {
+  --background: transparent; /* only with Ionic */
 }
 ```
 
-In Ionic, `ion-content` paints its own: set `--background: transparent` on it as well.
-
-### Know when to capture
-
-With LiDAR, `scanEvent` says when the camera has seen enough of the object to measure it:
+**2. Capture**, from a button:
 
 ```ts
-const handle = await ARScanner.addListener('scanEvent', (event) => {
-  if (event.type === 'meshReady') enableCaptureButton();
-});
+import { ARScanner } from 'capacitor-ar-scanner';
+
+export async function shoot(image: HTMLImageElement) {
+  const result = await ARScanner.capture({ detectBarcodes: true });
+  image.src = `data:image/jpeg;base64,${result.thumbnailBase64}`;
+  console.log(result.barcodes?.[0]?.value);
+  if (result.hasLidar) {
+    console.log(`${result.width} × ${result.height} × ${result.depth} cm, ${result.volume} cm³`);
+  }
+}
 ```
 
-Place the object on a surface and hold the phone level. When a measurement fails, `capture()` still returns the photo,
-with `hasLidar: false` and the reason in `lidarFallbackCode`, such as `NO_SURFACE` or `HOLD_LEVEL`.
+Without LiDAR, or when a measurement fails, `capture()` still returns the photo, with `hasLidar: false` and all measures
+`0`. After a failure `lidarFallbackCode` says why.
+
+In an app take the [complete page](docs/camera.md#a-camera-page), which also copes with a person who goes back while the
+camera is still starting.
+
+## Guides
+
+| Guide                                                | What is in it                                                                      |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| [The camera behind your page](docs/camera.md)        | A complete camera page, Ionic, the permission, the torch                           |
+| [Measuring an object](docs/measuring.md)             | What can be measured, when it is ready, what to say when it does not work out      |
+| [Photos and barcodes](docs/photos-and-barcodes.md)   | The two sizes of the photo, sending it, which barcodes are read                    |
+| [When something goes wrong](docs/troubleshooting.md) | What you see, why, and what to do                                                  |
 
 ## Example app
 
