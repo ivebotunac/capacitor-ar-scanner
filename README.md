@@ -2,12 +2,14 @@
 <p align="center"><strong><code>capacitor-ar-scanner</code></strong></p>
 <p align="center">
   Point the camera at an object and get its size, its volume, its barcode and a photo.<br>
-  A native camera preview behind your own web UI, with LiDAR measurement on iPhone and iPad.
+  A native camera preview behind your own web UI, with LiDAR measurement on iPhone and iPad.<br>
+  Ready for coding agents: their instructions are in the package.
 </p>
 <p align="center">
   <a href="https://github.com/ivebotunac/capacitor-ar-scanner/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/ivebotunac/capacitor-ar-scanner/ci.yml?branch=main&style=flat-square&label=CI" alt="CI status"></a>
   <a href="https://www.npmjs.com/package/capacitor-ar-scanner"><img src="https://img.shields.io/npm/v/capacitor-ar-scanner?style=flat-square" alt="npm version"></a>
   <a href="#install"><img src="https://img.shields.io/badge/Capacitor-9-119eff?style=flat-square" alt="Capacitor 9"></a>
+  <a href="#for-coding-agents"><img src="https://img.shields.io/badge/coding_agents-ready-7c3aed?style=flat-square" alt="Ready for coding agents"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/npm/l/capacitor-ar-scanner?style=flat-square" alt="MIT license"></a>
 </p>
 
@@ -112,6 +114,24 @@ camera is still starting.
 | [Measuring an object](docs/measuring.md)             | What can be measured, when it is ready, what to say when it does not work out      |
 | [Photos and barcodes](docs/photos-and-barcodes.md)   | The two sizes of the photo, sending it, which barcodes are read                    |
 | [When something goes wrong](docs/troubleshooting.md) | What you see, why, and what to do                                                  |
+
+## For coding agents
+
+The plugin is ready for Claude Code, Cursor, Codex and other coding agents. Its instructions, [AGENTS.md](AGENTS.md), are in
+the npm package with the guides, so an agent reads the ones for the version you have: the steps, the rules a camera page
+keeps, and what it has to leave to you. Install the skill once and your agent finds them by itself:
+
+```bash
+npx skills add ivebotunac/capacitor-ar-scanner
+```
+
+Or add this line to the `AGENTS.md` or `CLAUDE.md` of your app:
+
+```
+Before you touch the camera page, read node_modules/capacitor-ar-scanner/AGENTS.md.
+```
+
+Then ask for what you want, such as "add a page that measures a parcel and reads its barcode".
 
 ## Example app
 

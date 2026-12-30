@@ -1,17 +1,19 @@
 {
   "name": "capacitor-ar-scanner",
   "version": "9.0.0",
-  "description": "Capacitor plugin for a native camera preview behind the WebView: LiDAR measurement of real-world dimensions and volume on iOS (ARKit), photo and barcode capture on iOS and Android (CameraX), built for AI/ML capture pipelines.",
+  "description": "Capacitor plugin for a native camera preview behind the WebView: LiDAR measurement of real-world dimensions and volume on iOS (ARKit), photo and barcode capture on iOS and Android (CameraX), built for AI/ML capture pipelines. Ships with instructions for coding agents.",
   "main": "dist/plugin.cjs.js",
   "module": "dist/esm/index.js",
   "types": "dist/esm/index.d.ts",
   "unpkg": "dist/plugin.js",
   "files": [
+    "AGENTS.md",
     "android/src/main/",
     "android/build.gradle",
     "dist/",
     "docs/",
     "ios/Sources",
+    "skills/",
     "Package.swift",
     "CapacitorARScanner.podspec"
   ],
@@ -42,7 +44,8 @@
     "measurement",
     "volume",
     "ai",
-    "ml"
+    "ml",
+    "agent-skills"
   ],
   "scripts": {
     "verify": "npm run verify:ios && npm run verify:android && npm run verify:web",
