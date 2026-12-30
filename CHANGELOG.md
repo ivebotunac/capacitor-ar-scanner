@@ -1,5 +1,22 @@
 # Changelog
 
+## 9.0.1 (2026-12-30)
+
+### Fixed
+
+- **The camera no longer stays on when the page closes while it is still starting.** A `stopPreview()` that came before
+  `startPreview()` had resolved was lost on Android, and on both platforms while the first camera permission question was
+  open. The camera then came on with no page to show it. Now the stop cancels the start, and that `startPreview()` rejects
+  with `Preview was stopped before it started`.
+- The type of `checkSupport()` allows `depthQuality: 'estimated'`, which Android has always answered.
+
+### Added
+
+- **Ready for coding agents.** `AGENTS.md` in the package tells an agent the steps, the rules a camera page keeps and what
+  it has to leave to a person. `npx skills add ivebotunac/capacitor-ar-scanner` installs a skill that finds it.
+- Guides in `docs/`, in the package too: a complete camera page, measuring, photos and barcodes, and what to do when
+  something goes wrong.
+
 ## 9.0.0 (2026-12-29)
 
 For Capacitor 9. The JavaScript API is the same as in 8.1.2. On Capacitor 8, stay on
