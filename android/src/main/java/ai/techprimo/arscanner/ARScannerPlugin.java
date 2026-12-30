@@ -18,8 +18,11 @@ import com.getcapacitor.annotation.PermissionCallback;
 public class ARScannerPlugin extends Plugin {
 
     private static final String CAMERA_ALIAS = "camera";
+    private static final String STOPPED = "Preview was stopped before it started";
 
     private CameraPreviewManager previewManager;
+    // The permission answer comes on another thread than the plugin calls.
+    private volatile boolean stopRequested = false;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     @PluginMethod
@@ -34,6 +37,7 @@ public class ARScannerPlugin extends Plugin {
 
     @PluginMethod
     public void startPreview(PluginCall call) {
+        stopRequested = false;
         if (getPermissionState(CAMERA_ALIAS) != PermissionState.GRANTED) {
             requestPermissionForAlias(CAMERA_ALIAS, call, "cameraPermissionCallback");
             return;
@@ -45,10 +49,12 @@ public class ARScannerPlugin extends Plugin {
     private void cameraPermissionCallback(PluginCall call) {
         // Null when the activity was recreated behind the permission dialog: the JS promise is gone with it.
         if (call == null) return;
-        if (getPermissionState(CAMERA_ALIAS) == PermissionState.GRANTED) {
-            doStartPreview(call);
-        } else {
+        if (getPermissionState(CAMERA_ALIAS) != PermissionState.GRANTED) {
             call.reject("Camera permission denied");
+        } else if (stopRequested) {
+            call.reject(STOPPED);
+        } else {
+            doStartPreview(call);
         }
     }
 
@@ -78,6 +84,13 @@ public class ARScannerPlugin extends Plugin {
                         }
 
                         @Override
+                        public void onStopped() {
+                            // A newer start has taken over, so the camera the caller asked for is on.
+                            if (previewManager != null) onStarted();
+                            else call.reject(STOPPED);
+                        }
+
+                        @Override
                         public void onError(String message) {
                             notifyScanError("Failed to start camera: " + message);
                             call.reject("Failed to start camera: " + message);
@@ -103,6 +116,7 @@ public class ARScannerPlugin extends Plugin {
 
     @PluginMethod
     public void stopPreview(PluginCall call) {
+        stopRequested = true;
         mainHandler.post(() -> {
             if (previewManager != null) {
                 WebView webView = getBridge().getWebView();

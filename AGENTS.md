@@ -37,7 +37,7 @@ Run them in the folder of `capacitor.config`, with `ios/` and `android/` already
 - Nothing between `html` and your buttons paints a background while the camera runs. In Ionic that includes `ion-content`, through `--background`.
 - `body` has a background of its own the rest of the time, since the WebView is black after `stopPreview()`.
 - Every way out of the page calls `stopPreview()`: back, a tab, a route change. In Ionic that is `ionViewWillLeave`, not the destruction of the component.
-- `stopPreview()` does not cancel a `startPreview()` that has not resolved: the camera then comes on after the page is gone. Run the two one after another, as `camera.ts` does.
+- A `stopPreview()` cancels a `startPreview()` that has not resolved, which then rejects. That is no fault to show to the person. `camera.ts` runs the two one after another, so there it does not happen.
 - `startPreview()` can reject. Take the see-through class off again, and on `Camera permission denied` show a text that sends the person to the app's settings: iOS does not ask twice.
 - `capture()` comes from a tap, one at a time. Right after `startPreview()` it can reject on iOS, because there is no picture yet.
 - Decide by `hasLidar` and by nothing else. Without it the four measures are `0` and mean unknown: never show, store or calculate with them. `measureMethod` and `depthQuality` do not tell the two apart.

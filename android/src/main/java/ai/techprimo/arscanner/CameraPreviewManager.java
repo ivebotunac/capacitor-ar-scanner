@@ -52,6 +52,7 @@ public class CameraPreviewManager {
 
     public interface StartCallback {
         void onStarted();
+        void onStopped();
         void onError(String message);
     }
 
@@ -61,6 +62,7 @@ public class CameraPreviewManager {
     private PreviewView previewView;
     private ExecutorService cameraExecutor;
     private boolean isRunning = false;
+    private boolean isStopped = false;
 
     public boolean isRunning() {
         return isRunning;
@@ -98,6 +100,11 @@ public class CameraPreviewManager {
         // 1-3s window on slow devices where capture() failed with "Preview is not running".
         var cameraProviderFuture = ProcessCameraProvider.getInstance(context);
         cameraProviderFuture.addListener(() -> {
+            // Stopped while CameraX was getting ready: binding now would leave the camera on.
+            if (isStopped) {
+                if (callback != null) callback.onStopped();
+                return;
+            }
             try {
                 cameraProvider = cameraProviderFuture.get();
 
@@ -141,7 +148,7 @@ public class CameraPreviewManager {
     }
 
     public void stop(WebView webView) {
-        if (!isRunning) return;
+        isStopped = true;
         isRunning = false;
 
         if (cameraProvider != null) {

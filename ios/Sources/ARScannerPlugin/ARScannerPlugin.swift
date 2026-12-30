@@ -16,6 +16,8 @@ public class ARScannerPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private let implementation = ARScanner()
     private var previewManager: CameraPreviewManager?
+    // Main thread only
+    private var stopRequested = false
 
     // MARK: - checkSupport
 
@@ -53,14 +55,17 @@ public class ARScannerPlugin: CAPPlugin, CAPBridgedPlugin {
             // has painted the webview yet, so its default opaque white shows
             // through. Paint a black backdrop first; deny restores it.
             DispatchQueue.main.async { [weak self] in
+                self?.stopRequested = false
                 self?.paintBlackBackdrop()
             }
             AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
-                if granted {
-                    self?.doStartPreview(call)
-                } else {
-                    DispatchQueue.main.async { self?.restoreOpaqueBackdrop() }
-                    call.reject("Camera permission denied")
+                DispatchQueue.main.async {
+                    if granted, self?.stopRequested == false {
+                        self?.doStartPreview(call)
+                        return
+                    }
+                    self?.restoreOpaqueBackdrop()
+                    call.reject(granted ? "Preview was stopped before it started" : "Camera permission denied")
                 }
             }
         default: // .denied, .restricted
@@ -114,6 +119,7 @@ public class ARScannerPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc public func stopPreview(_ call: CAPPluginCall) {
         DispatchQueue.main.async { [weak self] in
+            self?.stopRequested = true
             self?.previewManager?.stop()
             self?.previewManager = nil
             call.resolve(["stopped": true])

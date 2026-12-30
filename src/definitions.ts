@@ -24,13 +24,17 @@ export interface ARScannerPlugin {
    * "Camera permission denied" when access is denied or restricted, instead of
    * resolving into a silently black preview.
    *
+   * A `stopPreview()` that comes while the camera is still starting cancels the start
+   * (since 9.0.1), and the promise rejects with "Preview was stopped before it started".
+   *
    * @since 8.0.0
    */
   startPreview(options?: PreviewOptions): Promise<{ started: boolean }>;
 
   /**
    * Stop the AR camera preview and tear down the AR session, restoring the
-   * WebView to its opaque state. Safe to call when no preview is running.
+   * WebView to its opaque state. Safe to call when no preview is running, or while one
+   * is starting.
    *
    * @since 8.0.0
    */

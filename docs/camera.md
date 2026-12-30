@@ -15,7 +15,7 @@ const page = document.documentElement.classList;
 let listener: PluginListenerHandle | undefined;
 let last: Promise<unknown> = Promise.resolve();
 
-/** One after another: a stop that overtakes a start leaves the camera on. */
+/** One after another, so a quick back and forth ends as the last call asks. */
 function inTurn<T>(work: () => Promise<T>): Promise<T> {
   const turn = last.then(work);
   last = turn.catch(() => undefined);
@@ -59,8 +59,8 @@ export function closeCamera(): Promise<void> {
 }
 ```
 
-The turns matter: `stopPreview()` does not cancel a `startPreview()` that has not resolved, so a person who goes back at once
-would leave the camera on.
+Without the turns a `stopPreview()` cancels a `startPreview()` that has not resolved, which then rejects with
+`Preview was stopped before it started`. In 9.0.0 and 8.x it does not cancel it, and the camera stays on.
 
 The page itself, here without a framework. The object to measure goes under the mark, in the centre of the screen:
 
